@@ -118,6 +118,7 @@ const Chat: React.FC<CommonViewProps> = ({ language, toggleLanguage, setView }) 
         case 'timelineInfo': setView(View.TIMELINE); break;
         case 'rightsInfo': setView(View.RIGHTS); break;
         case 'dictionaryLookup': setView(View.DICTIONARY); break;
+        case 'nyayaSim': setView(View.NYAYA_SIM); break;
         default: break;
     }
   };
@@ -132,6 +133,7 @@ const Chat: React.FC<CommonViewProps> = ({ language, toggleLanguage, setView }) 
           case 'timelineInfo': return language === 'en' ? 'View Timeline' : 'समयरेखा देखें';
           case 'rightsInfo': return language === 'en' ? 'Read Rights' : 'अधिकार पढ़ें';
           case 'dictionaryLookup': return language === 'en' ? 'Open Dictionary' : 'शब्दकोश खोलें';
+          case 'nyayaSim': return language === 'en' ? 'Start Simulation' : 'सिमुलेशन शुरू करें';
           default: return language === 'en' ? 'Open Tool' : 'टूल खोलें';
       }
   }

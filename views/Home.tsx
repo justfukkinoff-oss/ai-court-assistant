@@ -8,8 +8,11 @@ import {
   Clock, 
   Briefcase,
   ChevronRight,
-  Globe
+  Globe,
+  Scale,
+  LogOut
 } from 'lucide-react';
+import { auth, signOut } from '../firebase';
 
 interface HomeProps extends CommonViewProps {}
 
@@ -32,6 +35,8 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
     timeline: language === 'en' ? 'Court Timeline' : 'अदालती समयरेखा',
     rights: language === 'en' ? 'Your Rights' : 'आपके अधिकार',
     dictionary: language === 'en' ? 'Legal Dictionary' : 'कानूनी शब्दकोश',
+    nyayaSim: language === 'en' ? 'Nyaya-Sim' : 'न्याय-सिम',
+    logout: language === 'en' ? 'Logout' : 'लॉगआउट',
   };
 
   const actions = [
@@ -41,6 +46,7 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
     { label: t.timeline, view: View.TIMELINE, icon: Clock, color: 'bg-blue-500/20 text-blue-400' },
     { label: t.rights, view: View.RIGHTS, icon: Shield, color: 'bg-green-500/20 text-green-400' },
     { label: t.dictionary, view: View.DICTIONARY, icon: BookOpen, color: 'bg-teal-500/20 text-teal-400' },
+    { label: t.nyayaSim, view: View.NYAYA_SIM, icon: Scale, color: 'bg-indigo-500/20 text-indigo-400', isNew: true },
   ];
 
   return (
@@ -50,13 +56,22 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
             <h1 className="text-2xl font-bold text-white">{t.title}</h1>
             <p className="text-slate-400 text-sm">{t.subtitle}</p>
         </div>
-        <button 
-            onClick={toggleLanguage}
-            className="flex items-center space-x-1 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-slate-600"
-        >
-            <Globe size={14} />
-            <span>{language === 'en' ? 'हिंदी' : 'English'}</span>
-        </button>
+        <div className="flex items-center space-x-2">
+            <button 
+                onClick={toggleLanguage}
+                className="flex items-center space-x-1 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-slate-600"
+            >
+                <Globe size={14} />
+                <span>{language === 'en' ? 'हिंदी' : 'English'}</span>
+            </button>
+            <button 
+                onClick={() => signOut(auth)}
+                className="flex items-center space-x-1 bg-red-500/10 hover:bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-red-500/30"
+                title={t.logout}
+            >
+                <LogOut size={14} />
+            </button>
+        </div>
       </header>
 
       <div className="bg-gradient-to-r from-blue-600 to-indigo-700 rounded-xl p-5 shadow-lg mb-6 text-white relative overflow-hidden">
@@ -82,8 +97,13 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
             <button
               key={action.view}
               onClick={() => setView && setView(action.view)}
-              className="bg-cardbg p-4 rounded-xl shadow-sm border border-slate-700/50 flex flex-col items-start hover:bg-slate-800 transition-colors"
+              className="bg-cardbg p-4 rounded-xl shadow-sm border border-slate-700/50 flex flex-col items-start hover:bg-slate-800 transition-colors relative overflow-hidden"
             >
+              {action.isNew && (
+                <div className="absolute top-0 right-0 bg-blue-500 text-white text-[8px] font-bold px-2 py-0.5 rounded-bl-lg uppercase tracking-tighter">
+                  New
+                </div>
+              )}
               <div className={`p-2 rounded-lg mb-3 ${action.color}`}>
                 <action.icon size={20} />
               </div>

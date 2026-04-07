@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { View, Language, CommonViewProps } from './types';
 import BottomNav from './components/BottomNav';
 import Home from './views/Home';
@@ -8,8 +8,11 @@ import DocumentAnalyzer from './views/DocumentAnalyzer';
 import FIRGenerator from './views/FIRGenerator';
 import NoticeGenerator from './views/NoticeGenerator';
 import Timeline from './views/Timeline';
+import NyayaSim from './views/NyayaSim';
+import Login from './views/Login';
 import { generateLegalResponse } from './services/gemini';
-import { ArrowLeft, Book, ShieldAlert, Globe } from 'lucide-react';
+import { auth, onAuthStateChanged, User } from './firebase';
+import { ArrowLeft, Book, ShieldAlert, Globe, Loader2 } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 // --- StaticInfoView Wrapper for Rights/Dictionary ---
@@ -143,6 +146,16 @@ const CaseSummary: React.FC<CommonViewProps> = ({ onBack, language, toggleLangua
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [language, setLanguage] = useState<Language>('en');
+  const [user, setUser] = useState<User | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+    return () => unsubscribe();
+  }, []);
 
   const toggleLanguage = () => {
     setLanguage(prev => prev === 'en' ? 'hi' : 'en');
@@ -153,6 +166,19 @@ const App: React.FC = () => {
       toggleLanguage,
       setView: setCurrentView,
   };
+
+  if (authLoading) {
+    return (
+      <div className="flex flex-col h-full bg-darkbg items-center justify-center space-y-4">
+        <Loader2 className="animate-spin text-blue-500" size={48} />
+        <p className="text-slate-400 font-medium tracking-widest uppercase text-xs">Nyaya Sahayak</p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <Login language={language} toggleLanguage={toggleLanguage} />;
+  }
 
   const renderContent = () => {
     switch (currentView) {
@@ -190,6 +216,8 @@ const App: React.FC = () => {
               promptHi="भारत के शीर्ष 20 सामान्य कानूनी शब्दों (जैसे जमानत, एफआईआर, संज्ञेय, वकालतनामा, स्टे ऑर्डर, डिक्री) का शब्दकोश सरल स्पष्टीकरण के साथ प्रदान करें।"
               {...commonProps}
           />;
+      case View.NYAYA_SIM:
+          return <NyayaSim onBack={() => setCurrentView(View.HOME)} {...commonProps} />;
       default:
         return <Home setView={setCurrentView} {...commonProps} />;
     }
@@ -203,7 +231,7 @@ const App: React.FC = () => {
   ].includes(currentView);
 
   return (
-    <div className="flex flex-col h-full max-w-md mx-auto bg-darkbg shadow-2xl overflow-hidden border-x border-slate-800 relative">
+    <div className="flex flex-col h-full bg-darkbg overflow-hidden relative">
       <main className="flex-1 overflow-hidden flex flex-col relative">
         {renderContent()}
       </main>

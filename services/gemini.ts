@@ -29,6 +29,7 @@ Your job:
    - Court timeline explanation -> action: 'timelineInfo'
    - Legal rights explanation -> action: 'rightsInfo'
    - Legal dictionary lookup -> action: 'dictionaryLookup'
+   - Legal scenario simulation -> action: 'nyayaSim'
    - General legal question -> action: 'generalAnswer'
 
 2. FIR COLLECTION MODE (CRITICAL):
@@ -262,3 +263,64 @@ export const getTimelineResponse = async (caseType: string, language: Language):
     const prompt = `Timeline for: ${caseType}. Include stages from filing to judgment.`;
     return generateLegalResponse(prompt, language);
 }
+
+export interface NyayaSimResponse {
+  scenario_status: string;
+  authority_says: string;
+  choices: string[];
+  legal_insight?: string;
+}
+
+export const getNyayaSimResponse = async (
+  scenario: string,
+  userChoice: string | null,
+  history: { role: 'user' | 'model', text: string }[],
+  language: Language
+): Promise<NyayaSimResponse> => {
+  const ai = getClient();
+  
+  const langInstruction = language === 'hi' 
+    ? " Respond in Hindi." 
+    : " Respond in English.";
+
+  const prompt = `
+    You are 'Nyaya-Sim', an interactive legal scenario engine for the Indian Legal System.
+    
+    ROLE: Guide the user through a high-stakes legal situation. Roleplay as a specific authority figure (Police, Magistrate, etc.).
+    
+    RULES:
+    1. Present exactly 3 options for the user.
+    2. Analyze the choice based on BNS, CrPC, and Indian Evidence Act.
+    3. Tone: Professional, firm, educational.
+    
+    OUTPUT FORMAT (JSON ONLY):
+    {
+      "scenario_status": "Brief summary",
+      "authority_says": "What the person says",
+      "choices": ["Choice 1", "Choice 2", "Choice 3"],
+      "legal_insight": "Legal analysis of the PREVIOUS choice (if userChoice is provided)"
+    }
+    
+    CURRENT SCENARIO: ${scenario}
+    USER PREVIOUS CHOICE: ${userChoice || 'None (Starting)'}
+    HISTORY: ${JSON.stringify(history)}
+    ${langInstruction}
+  `;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-pro-preview',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+      },
+    });
+
+    const text = response.text;
+    if (!text) throw new Error("Empty response");
+    return JSON.parse(text);
+  } catch (error) {
+    console.error("NyayaSim API Error:", error);
+    throw error;
+  }
+};

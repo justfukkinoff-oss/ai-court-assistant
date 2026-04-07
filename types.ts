@@ -10,6 +10,7 @@ export enum View {
   TIMELINE = 'TIMELINE',
   RIGHTS = 'RIGHTS',
   DICTIONARY = 'DICTIONARY',
+  NYAYA_SIM = 'NYAYA_SIM',
 }
 
 export type Language = 'en' | 'hi';
@@ -23,6 +24,7 @@ export type AgentAction =
   | 'dictionaryLookup' 
   | 'timelineInfo'
   | 'rightsInfo'
+  | 'nyayaSim'
   | 'generalAnswer';
 
 export interface AgentResponse {
