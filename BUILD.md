@@ -41,6 +41,6 @@ If `ANDROID_HOME` is not set, add a `local.properties` file in `android/` with `
 
 This app has no native libraries of its own, so the APK runs on any device through the WebView. The arm64 filter keeps any future native plugin libraries limited to 64-bit ARM.
 
-## Known limitation
+## No sign-in
 
-The app uses Firebase Google sign-in through a popup. Android WebView often blocks Google sign-in popups (`disallowed_useragent`). Test the APK on a real arm64 phone. If sign-in fails there, the fix is a native Google sign-in plugin or an email sign-in method — that change is outside this workflow.
+The app has no sign-in step. It opens directly to the home screen. AI keys are entered in the app under Keys and stay on the device.

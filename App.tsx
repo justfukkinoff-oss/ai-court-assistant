@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { View, Language, CommonViewProps } from './types';
 import BottomNav from './components/BottomNav';
 import Home from './views/Home';
@@ -9,11 +9,9 @@ import PetitionGenerator from './views/PetitionGenerator';
 import DemandLetter from './views/DemandLetter';
 import Timeline from './views/Timeline';
 import CaseSim from './views/CaseSim';
-import Login from './views/Login';
 import Settings from './views/Settings';
 import { generateLegalResponse } from './services/ai';
-import { auth, onAuthStateChanged, User } from './firebase';
-import { ArrowLeft, Globe, Loader2 } from 'lucide-react';
+import { ArrowLeft, Globe } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 
 // --- StaticInfoView Wrapper for Rights/Dictionary ---
@@ -166,16 +164,6 @@ const CaseSummary: React.FC<CommonViewProps> = ({ onBack, language, toggleLangua
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<View>(View.HOME);
   const [language, setLanguage] = useState<Language>('en');
-  const [user, setUser] = useState<User | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setAuthLoading(false);
-    });
-    return () => unsubscribe();
-  }, []);
 
   const toggleLanguage = () => {
     setLanguage((prev) => (prev === 'en' ? 'es' : 'en'));
@@ -186,19 +174,6 @@ const App: React.FC = () => {
     toggleLanguage,
     setView: setCurrentView,
   };
-
-  if (authLoading) {
-    return (
-      <div className="flex flex-col h-full bg-darkbg items-center justify-center space-y-4">
-        <Loader2 className="animate-spin text-blue-500" size={48} />
-        <p className="text-slate-400 font-medium tracking-widest uppercase text-xs">Habeas Copilot</p>
-      </div>
-    );
-  }
-
-  if (!user) {
-    return <Login language={language} toggleLanguage={toggleLanguage} />;
-  }
 
   const renderContent = () => {
     switch (currentView) {

@@ -32,7 +32,6 @@ Set a key in the app under **Keys** (saved in `localStorage`), or set the enviro
 *   React 19 + TypeScript, Vite 6
 *   Tailwind CSS 4 (mobile first, dark)
 *   `@google/genai` for Gemini, plain `fetch` for OpenRouter and NVIDIA NIM
-*   Firebase Auth for sign-in
 *   jsPDF for petition and letter export
 *   Capacitor 9 for the Android WebView shell
 
@@ -78,7 +77,7 @@ Local build needs JDK 21 and the Android SDK:
 npm run android:apk
 ```
 
-See [BUILD.md](BUILD.md) for details, the output path and the WebView sign-in limitation.
+See [BUILD.md](BUILD.md) for details and the output path.
 
 ## Legal Disclaimer
 

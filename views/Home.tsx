@@ -9,12 +9,10 @@ import {
   ChevronRight,
   Globe,
   Scale,
-  LogOut,
   Settings as SettingsIcon,
   AlertTriangle,
   Gavel,
 } from 'lucide-react';
-import { auth, signOut } from '../firebase';
 import { PROVIDERS, getActiveProviderId, isProviderReady } from '../services/providers';
 
 interface HomeProps extends CommonViewProps {}
@@ -52,7 +50,6 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
     dictionary: language === 'en' ? 'Legal Dictionary' : 'Diccionario legal',
     caseSim: language === 'en' ? 'Due Process Sim' : 'Simulación procesal',
     settings: language === 'en' ? 'AI Provider Settings' : 'Ajustes del proveedor de IA',
-    logout: language === 'en' ? 'Logout' : 'Salir',
     keyBanner:
       language === 'en'
         ? `No API key set for ${PROVIDERS[getActiveProviderId()].name}. Add your own key to use the AI.`
@@ -92,13 +89,6 @@ const Home: React.FC<HomeProps> = ({ setView, language, toggleLanguage }) => {
             title={t.settings}
           >
             <SettingsIcon size={14} />
-          </button>
-          <button
-            onClick={() => signOut(auth)}
-            className="flex items-center bg-red-500/10 hover:bg-red-500/20 text-red-400 px-3 py-1.5 rounded-lg transition-colors border border-red-500/30"
-            title={t.logout}
-          >
-            <LogOut size={14} />
           </button>
         </div>
       </header>
