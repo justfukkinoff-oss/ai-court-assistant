@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { getLawFinderResponse } from '../services/gemini';
+import { getLawFinderResponse } from '../services/ai';
 import { Search, ArrowLeft, Loader2, Globe } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { CommonViewProps } from '../types';
@@ -10,15 +10,23 @@ const LawFinder: React.FC<CommonViewProps> = ({ onBack, language, toggleLanguage
   const [loading, setLoading] = useState(false);
 
   const t = {
-      title: language === 'en' ? 'Law Finder' : 'कानून खोजक',
-      label: language === 'en' ? 'Describe the incident:' : 'घटना का वर्णन करें:',
-      placeholder: language === 'en' 
-        ? 'e.g., My neighbor is threatening me over a parking spot and damaged my car...' 
-        : 'उदाहरण: मेरा पड़ोसी मुझे पार्किंग को लेकर धमकी दे रहा है और उसने मेरी कार को नुकसान पहुंचाया है...',
-      button: language === 'en' ? 'Find Applicable Laws' : 'लागू कानून खोजें',
-      loading: language === 'en' ? 'Analyzing...' : 'विश्लेषण कर रहा है...',
-      resultTitle: language === 'en' ? 'Legal Analysis' : 'कानूनी विश्लेषण',
-      error: language === 'en' ? "Error fetching legal data." : "कानूनी डेटा लाने में त्रुटि।"
+    title: language === 'en' ? 'Charge Finder' : 'Buscador de cargos',
+    label: language === 'en' ? 'Describe what happened:' : 'Describa lo que pasó:',
+    placeholder:
+      language === 'en'
+        ? 'e.g., Police stopped my car without a warrant, searched the trunk and found a firearm...'
+        : 'Ej.: La policía detuvo mi auto sin orden judicial, revisó la cajuela y encontró un arma de fuego...',
+    button: language === 'en' ? 'Find Charges' : 'Buscar cargos',
+    loading: language === 'en' ? 'Analyzing...' : 'Analizando...',
+    resultTitle: language === 'en' ? 'Charge Analysis' : 'Análisis de cargos',
+    error:
+      language === 'en'
+        ? 'Error fetching charge data. Check your AI key in Settings.'
+        : 'Error al obtener los datos de los cargos. Revise su clave de IA en Ajustes.',
+    hint:
+      language === 'en'
+        ? 'Name the state if you know it. U.S. criminal law and § 2254 habeas rules apply.'
+        : 'Indique el estado si lo sabe. Se aplican las leyes penales de EE. UU. y las reglas de hábeas corpus del § 2254.',
   };
 
   const handleSearch = async () => {
@@ -29,6 +37,7 @@ const LawFinder: React.FC<CommonViewProps> = ({ onBack, language, toggleLanguage
       const response = await getLawFinderResponse(incident, language);
       setResult(response);
     } catch (error) {
+      console.error(error);
       setResult(t.error);
     } finally {
       setLoading(false);
@@ -39,19 +48,19 @@ const LawFinder: React.FC<CommonViewProps> = ({ onBack, language, toggleLanguage
     <div className="flex flex-col h-full bg-darkbg overflow-hidden">
       <div className="p-4 bg-cardbg border-b border-slate-700 flex justify-between items-center">
         <div className="flex items-center space-x-3">
-            {onBack && (
-                <button onClick={onBack} className="text-slate-300 hover:text-white">
-                    <ArrowLeft size={24} />
-                </button>
-            )}
-            <h2 className="text-lg font-bold text-white">{t.title}</h2>
+          {onBack && (
+            <button onClick={onBack} className="text-slate-300 hover:text-white">
+              <ArrowLeft size={24} />
+            </button>
+          )}
+          <h2 className="text-lg font-bold text-white">{t.title}</h2>
         </div>
-        <button 
-            onClick={toggleLanguage}
-            className="flex items-center space-x-1 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-slate-600"
+        <button
+          onClick={toggleLanguage}
+          className="flex items-center space-x-1 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-slate-600"
         >
-            <Globe size={14} />
-            <span>{language === 'en' ? 'हिंदी' : 'English'}</span>
+          <Globe size={14} />
+          <span>{language === 'en' ? 'Español' : 'English'}</span>
         </button>
       </div>
 
@@ -64,6 +73,7 @@ const LawFinder: React.FC<CommonViewProps> = ({ onBack, language, toggleLanguage
             value={incident}
             onChange={(e) => setIncident(e.target.value)}
           />
+          <p className="text-xs text-slate-500">{t.hint}</p>
           <button
             onClick={handleSearch}
             disabled={loading || !incident}
@@ -76,10 +86,10 @@ const LawFinder: React.FC<CommonViewProps> = ({ onBack, language, toggleLanguage
 
         {result && (
           <div className="bg-cardbg rounded-xl p-5 border border-slate-700 shadow-lg animate-fade-in">
-             <h3 className="text-lg font-bold text-blue-400 mb-3">{t.resultTitle}</h3>
-             <div className="prose prose-invert prose-sm max-w-none">
-                <ReactMarkdown>{result}</ReactMarkdown>
-             </div>
+            <h3 className="text-lg font-bold text-blue-400 mb-3">{t.resultTitle}</h3>
+            <div className="prose prose-invert prose-sm max-w-none">
+              <ReactMarkdown>{result}</ReactMarkdown>
+            </div>
           </div>
         )}
       </div>

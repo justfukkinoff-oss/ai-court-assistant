@@ -1,5 +1,5 @@
 {
-  "name": "nyaya-sahayak---ai-court-assistant",
+  "name": "habeas-copilot",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,9 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "tsc --noEmit",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "android:sync": "npm run build && npx cap sync android",
+    "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
     "@google/genai": "^1.31.0",
     "@tailwindcss/vite": "^4.2.2",
     "firebase": "^12.11.0",
@@ -22,9 +26,11 @@
     "tailwindcss": "^4.2.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
     "@types/node": "^22.14.0",
     "@vitejs/plugin-react": "^5.0.0",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
-  }
+  },
+  "description": "U.S. criminal law and 28 U.S.C. 2254 habeas corpus assistant"
 }

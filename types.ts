@@ -1,31 +1,44 @@
-
 export enum View {
   HOME = 'HOME',
   CHAT = 'CHAT',
   LAW_FINDER = 'LAW_FINDER',
   DOCUMENT_ANALYZER = 'DOCUMENT_ANALYZER',
-  FIR_GENERATOR = 'FIR_GENERATOR',
-  NOTICE_GENERATOR = 'NOTICE_GENERATOR',
+  PETITION_GENERATOR = 'PETITION_GENERATOR',
+  DEMAND_LETTER = 'DEMAND_LETTER',
   CASE_SUMMARY = 'CASE_SUMMARY',
   TIMELINE = 'TIMELINE',
   RIGHTS = 'RIGHTS',
   DICTIONARY = 'DICTIONARY',
-  NYAYA_SIM = 'NYAYA_SIM',
+  CASE_SIM = 'CASE_SIM',
+  SETTINGS = 'SETTINGS',
 }
 
-export type Language = 'en' | 'hi';
+export type Language = 'en' | 'es';
 
-export type AgentAction = 
-  | 'generateFIR' 
-  | 'generateNotice' 
-  | 'summarizeCase' 
-  | 'analyzeDocument' 
-  | 'offenceChecker' 
-  | 'dictionaryLookup' 
+export type AgentAction =
+  | 'draftPetition'
+  | 'draftDemandLetter'
+  | 'summarizeCase'
+  | 'analyzeDocument'
+  | 'offenceChecker'
+  | 'dictionaryLookup'
   | 'timelineInfo'
   | 'rightsInfo'
-  | 'nyayaSim'
+  | 'caseSim'
   | 'generalAnswer';
+
+export const AGENT_ACTIONS: AgentAction[] = [
+  'draftPetition',
+  'draftDemandLetter',
+  'summarizeCase',
+  'analyzeDocument',
+  'offenceChecker',
+  'dictionaryLookup',
+  'timelineInfo',
+  'rightsInfo',
+  'caseSim',
+  'generalAnswer',
+];
 
 export interface AgentResponse {
   intent: string;
@@ -44,35 +57,37 @@ export interface ChatMessage {
   isLoading?: boolean;
 }
 
-export enum IncidentType {
-  ASSAULT = 'Assault / Physical Violence',
-  THEFT = 'Theft / Robbery',
-  FRAUD = 'Fraud / Financial Crime',
-  CYBERCRIME = 'Cybercrime',
-  HARASSMENT = 'Harassment / Stalking',
-  PROPERTY_DAMAGE = 'Property Damage / Vandalism',
-  DOMESTIC_VIOLENCE = 'Domestic Violence',
-  CHEQUE_BOUNCE = 'Cheque Bounce',
+export enum OffenceCategory {
+  VIOLENT = 'Violent offence (assault, robbery, homicide)',
+  PROPERTY = 'Property / theft offence',
+  DRUG = 'Drug offence',
+  FIREARMS = 'Firearms offence',
+  DUI = 'DUI / traffic offence',
+  FRAUD = 'Fraud / white-collar offence',
+  SEX = 'Sex offence',
   OTHER = 'Other',
 }
 
-export interface FIRFormData {
-  complainant: string;
-  accused: string;
-  dateTime: string;
-  incidentType: IncidentType | '';
-  incidentDetails: string;
+export interface PetitionFormData {
+  petitioner: string;
+  respondent: string;
+  convictionCourt: string;
+  caseNumber: string;
+  sentence: string;
+  custodyDate: string;
+  grounds: string;
+  stateRemedies: string;
+  timeliness: string;
   evidence: string;
 }
 
-export enum NoticeType {
-  MONEY_RECOVERY = 'Money Recovery',
-  PROPERTY_DISPUTE = 'Property Dispute',
-  CHEQUE_BOUNCE = 'Cheque Bounce',
-  HARASSMENT = 'Harassment/Threat',
-  CONSUMER = 'Consumer Complaint',
-  DEFAMATION = 'Defamation',
-  LOAN_RECOVERY = 'Loan Recovery Misuse',
+export enum LetterType {
+  DEMAND = 'Demand for payment',
+  PRESERVATION = 'Evidence preservation letter',
+  PUBLIC_RECORDS = 'Public records request',
+  PRETRIAL = 'Pretrial release / bail letter',
+  RECORDS = 'Request for case records',
+  OTHER = 'Other',
 }
 
 export interface CommonViewProps {
@@ -80,4 +95,18 @@ export interface CommonViewProps {
   toggleLanguage: () => void;
   onBack?: () => void;
   setView?: (view: View) => void;
+}
+
+export type AIProviderId = 'gemini' | 'openrouter' | 'nvidia';
+
+export interface ProviderInfo {
+  id: AIProviderId;
+  name: string;
+  tagline: string;
+  description: string;
+  keyPlaceholder: string;
+  keyUrl: string;
+  envVar: string;
+  models: string[];
+  defaultModel: string;
 }

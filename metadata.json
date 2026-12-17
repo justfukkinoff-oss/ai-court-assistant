@@ -1,6 +1,6 @@
 {
-  "name": "Nyaya Sahayak - AI Court Assistant",
-  "description": "A comprehensive AI-powered legal assistant for Indian law. Features include legal chat, law finder, document analysis, FIR drafting, and legal notice generation.",
+  "name": "Habeas Copilot - U.S. Criminal & Habeas Assistant",
+  "description": "AI assistant for U.S. criminal law and 28 U.S.C. § 2254 habeas corpus work. Charge finder, § 2254 petition drafting, document analysis, federal timelines and a due process simulator. Bring your own key from Google Gemini, OpenRouter or NVIDIA NIM.",
   "requestFramePermissions": [
     "camera",
     "microphone"

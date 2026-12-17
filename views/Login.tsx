@@ -1,7 +1,6 @@
-
 import React, { useState } from 'react';
 import { auth, googleProvider, signInWithPopup } from '../firebase';
-import { Shield, Loader2, Globe } from 'lucide-react';
+import { Scale, Loader2, Globe } from 'lucide-react';
 import { Language } from '../types';
 
 interface LoginProps {
@@ -14,12 +13,16 @@ const Login: React.FC<LoginProps> = ({ language, toggleLanguage }) => {
   const [error, setError] = useState<string | null>(null);
 
   const t = {
-    title: language === 'en' ? 'Nyaya Sahayak' : 'न्याय सहायक',
-    subtitle: language === 'en' ? 'Your AI Legal Assistant' : 'आपका एआई कानूनी सहायक',
-    welcome: language === 'en' ? 'Welcome Back' : 'वापसी पर स्वागत है',
-    desc: language === 'en' ? 'Sign in to access your legal tools and saved drafts.' : 'अपने कानूनी उपकरणों और सहेजे गए ड्राफ्ट तक पहुँचने के लिए साइन इन करें।',
-    googleBtn: language === 'en' ? 'Sign in with Google' : 'Google के साथ साइन इन करें',
-    disclaimer: language === 'en' ? 'By signing in, you agree to our terms and conditions.' : 'साइन इन करके, आप हमारे नियमों और शर्तों से सहमत होते हैं।',
+    title: language === 'en' ? 'Habeas Copilot' : 'Habeas Copilot',
+    subtitle: language === 'en' ? 'U.S. Criminal & Habeas Assistant' : 'Asistente penal y de hábeas corpus de EE. UU.',
+    welcome: language === 'en' ? 'Welcome Back' : 'Bienvenido de nuevo',
+    desc: language === 'en'
+      ? 'Sign in to use your legal tools and saved drafts. Bring your own AI key from Settings.'
+      : 'Inicie sesión para usar sus herramientas legales y borradores guardados. Use su propia clave de IA en Ajustes.',
+    googleBtn: language === 'en' ? 'Sign in with Google' : 'Iniciar sesión con Google',
+    disclaimer: language === 'en'
+      ? 'By signing in, you agree to our terms and conditions.'
+      : 'Al iniciar sesión, acepta nuestros términos y condiciones.',
   };
 
   const handleGoogleSignIn = async () => {
@@ -42,19 +45,19 @@ const Login: React.FC<LoginProps> = ({ language, toggleLanguage }) => {
       <div className="absolute bottom-[-10%] left-[-10%] w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl"></div>
 
       <div className="absolute top-4 right-4">
-        <button 
+        <button
             onClick={toggleLanguage}
             className="flex items-center space-x-1 bg-slate-700 hover:bg-slate-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border border-slate-600"
         >
             <Globe size={14} />
-            <span>{language === 'en' ? 'हिंदी' : 'English'}</span>
+            <span>{language === 'en' ? 'Español' : 'English'}</span>
         </button>
       </div>
 
       <div className="w-full max-w-sm space-y-8 z-10 text-center">
         <div className="flex flex-col items-center space-y-4">
           <div className="bg-blue-600 p-4 rounded-2xl shadow-xl shadow-blue-900/20">
-            <Shield size={48} className="text-white" />
+            <Scale size={48} className="text-white" />
           </div>
           <div>
             <h1 className="text-3xl font-bold text-white tracking-tight">{t.title}</h1>

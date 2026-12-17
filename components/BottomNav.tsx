@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Language } from '../types';
-import { Home, MessageSquare, Scale, FileSearch } from 'lucide-react';
+import { Home, MessageSquare, Scale, FileSearch, Settings } from 'lucide-react';
 
 interface BottomNavProps {
   currentView: View;
@@ -10,10 +10,11 @@ interface BottomNavProps {
 
 const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView, language }) => {
   const labels = {
-    [View.HOME]: language === 'en' ? 'Home' : 'मुख्य पृष्ठ',
-    [View.CHAT]: language === 'en' ? 'Chat' : 'चैट',
-    [View.LAW_FINDER]: language === 'en' ? 'Laws' : 'कानून',
-    [View.DOCUMENT_ANALYZER]: language === 'en' ? 'Analyze' : 'विश्लेषण',
+    [View.HOME]: language === 'en' ? 'Home' : 'Inicio',
+    [View.CHAT]: language === 'en' ? 'Chat' : 'Chat',
+    [View.LAW_FINDER]: language === 'en' ? 'Statutes' : 'Leyes',
+    [View.DOCUMENT_ANALYZER]: language === 'en' ? 'Analyze' : 'Analizar',
+    [View.SETTINGS]: language === 'en' ? 'Keys' : 'Claves',
   };
 
   const navItems = [
@@ -21,6 +22,7 @@ const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView, language })
     { view: View.CHAT, icon: MessageSquare },
     { view: View.LAW_FINDER, icon: Scale },
     { view: View.DOCUMENT_ANALYZER, icon: FileSearch },
+    { view: View.SETTINGS, icon: Settings },
   ];
 
   return (
@@ -36,8 +38,8 @@ const BottomNav: React.FC<BottomNavProps> = ({ currentView, setView, language })
                 isActive ? 'text-blue-500' : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <item.icon size={24} strokeWidth={isActive ? 2.5 : 2} />
-              <span className="text-xs font-medium">{labels[item.view]}</span>
+              <item.icon size={22} strokeWidth={isActive ? 2.5 : 2} />
+              <span className="text-[11px] font-medium">{labels[item.view]}</span>
             </button>
           );
         })}
