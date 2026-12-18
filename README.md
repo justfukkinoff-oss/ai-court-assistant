@@ -1,84 +1,78 @@
-# Habeas Copilot - U.S. Criminal Law & Habeas Corpus Assistant
+# Habeas Copilot
 
-Habeas Copilot is an AI legal assistant for **U.S. criminal law** and **federal habeas corpus** practice under **28 U.S.C. § 2254**. It explains charges, drafts a § 2254 petition, analyzes court records, and shows the deadlines that end cases.
+A native Android app for U.S. criminal law and federal habeas corpus practice under 28 U.S.C. § 2254.
 
-It uses **your own API key**. You pick one of three providers in the app: Google Gemini, OpenRouter or NVIDIA NIM. Keys stay in the browser and go only to the provider you choose.
+The app is built with Kotlin and Jetpack Compose. It has no WebView, no website build and no server. The UI runs natively on the Android device, and the device calls AI providers directly over HTTPS with the user's own keys (BYOK).
 
-## Key Features
+## Features
 
-*   **English and Spanish** interface and AI answers.
-*   **Legal Chat**: answers on charges, bail, appeals, exhaustion, procedural default and the § 2244(d) one-year deadline.
-*   **§ 2254 Petition Builder**: collects the facts step by step and drafts a petition with caption, custody statement, exhaustion, timeliness and separate grounds under § 2254(d)(1). Exports to PDF.
-*   **Charge Finder**: maps a described incident to federal and state offences, felony or misdemeanor, punishment and defences.
-*   **Document Analyzer**: reads PDFs and images of indictments, plea transcripts, appellate opinions and prison records.
-*   **Case Summary**: summarizes a record and lists the strongest habeas grounds.
-*   **Federal Timeline**: arrest to direct appeal, state post-conviction review and § 2254, with the rule or statute for each deadline.
-*   **Know Your Rights and Legal Dictionary**: Fourth, Fifth, Sixth, Eighth and Fourteenth Amendment rights, and plain definitions of habeas terms.
-*   **Due Process Sim**: practice a traffic stop, Miranda questioning, a plea offer or a revocation hearing.
-*   **BYOK Settings**: add, replace or remove a key per provider and pick the model.
+- **Legal Chat**: U.S. criminal and habeas intake agent with action shortcuts to the tools.
+- **§ 2254 Petition**: form and drafting for a 28 U.S.C. § 2254 petition. Save drafts on the device, copy, share, or share as PDF.
+- **Demand Letter**: demand, records, preservation and bail letters. Copy, share, or share as PDF.
+- **Case Summary**: summarize a charging document, transcript, appellate opinion or § 2254 record. Checks the § 2244(d) deadline and habeas grounds.
+- **Charge Finder**: describe facts to find possible federal and state offences, punishment, defences and habeas issues.
+- **Document Analyzer**: pick a PDF or image. PDF text is extracted on the device; images go to a vision-capable model.
+- **Federal Timeline**: arrest to direct appeal, state post-conviction review and § 2254 deadlines.
+- **Know Your Rights** and **Legal Dictionary**: constitutional rights and 20 core U.S. criminal and habeas terms.
+- **Due Process Sim**: practice a traffic stop, Miranda questioning, plea offer, sentencing or revocation hearing.
+- **Profile & Memory**: name, state, role, notes and reply language are saved to private app storage first, before any key save or network call. The AI uses them when relevant.
+- **PDF export and share**: petition and demand-letter drafts can be shared as text or as a PDF through the Android share sheet.
 
-## AI Providers (BYOK)
+## AI providers
 
-| Provider | Environment variable | Where to get a key |
-| --- | --- | --- |
-| Google Gemini | `GEMINI_API_KEY` | https://aistudio.google.com/app/apikey |
-| OpenRouter | `OPENROUTER_API_KEY` | https://openrouter.ai/keys |
-| NVIDIA NIM | `NVIDIA_API_KEY` | https://build.nvidia.com/settings/api-keys |
+Built-in providers:
 
-Set a key in the app under **Keys** (saved in `localStorage`), or set the environment variable at build time to ship a default key. The app uses the provider you mark as active. OpenRouter and NVIDIA use their OpenAI-compatible `/chat/completions` endpoints.
+- OpenAI
+- Google Gemini
+- Anthropic Claude
+- OpenRouter
+- Groq
+- NVIDIA NIM
+- DeepSeek
+- xAI Grok
+- Mistral AI
 
-## Tech Stack
+Add as many **custom providers** as needed. Custom providers use the OpenAI style (base URL, models path, chat path, auth header and scheme).
 
-*   React 19 + TypeScript, Vite 6
-*   Tailwind CSS 4 (mobile first, dark)
-*   `@google/genai` for Gemini, plain `fetch` for OpenRouter and NVIDIA NIM
-*   jsPDF for petition and letter export
-*   Capacitor 9 for the Android WebView shell
+Each provider supports:
 
-## Project Structure
+- API key stored in private app storage on the device.
+- Editable auth header name and prefix/scheme (`Bearer `, `Token `, no prefix, or any custom value). The final header is shown before you save.
+- **Save key & test key**: saves the key and header to the device first, then calls the provider's models endpoint and loads **all** available models. The count and any error are shown.
+- **Searchable multi-select model dropdown**: choose any number of models from the full fetched list. A separate picker chooses the primary chat model.
+- **Test chat**: sends a small request to the selected model and shows the reply or error.
+- **Advanced endpoints**: models path and method, chat path and method, extra headers, and per-task endpoints for embeddings, images, audio transcription and custom paths. Each task has an on/off switch, path or full URL, method (GET/POST/PUT/PATCH/DELETE), request format (OpenAI JSON, raw JSON template, multipart form, form URL encoded, query params, no body), a model picker, an optional body template (`{{model}}`, `{{prompt}}`, `{{input}}`) and a test button.
+
+## Build
+
+The APK is built by GitHub Actions on every push to `main` (`.github/workflows/android-arm64.yml`). Download it from the run's Artifacts as `habeas-copilot-arm64-apk`.
+
+Local build needs JDK 21 and the Android SDK with platform 37:
+
+```bash
+cd android
+./gradlew assembleDebug
+```
+
+Output: `android/app/build/outputs/apk/debug/app-debug.apk`.
+
+See [BUILD.md](BUILD.md) for details.
+
+## Project structure
 
 ```text
-.
-├── App.tsx                   # Routing and shared views
-├── types.ts                  # View, Language, AgentAction, petition and provider types
-├── services/
-│   ├── providers.ts          # BYOK keys, model choice, Gemini/OpenRouter/NVIDIA calls
-│   └── ai.ts                 # U.S. criminal and § 2254 prompts and tasks
-├── views/
-│   ├── Home.tsx              # Dashboard
-│   ├── Chat.tsx              # Intake agent with voice
-│   ├── PetitionGenerator.tsx # § 2254 petition builder
-│   ├── DemandLetter.tsx      # Demand, records and preservation letters
-│   ├── LawFinder.tsx         # Charge finder
-│   ├── DocumentAnalyzer.tsx  # PDF and image analysis
-│   ├── Timeline.tsx          # Federal and state procedure timelines
-│   ├── CaseSim.tsx           # Due process simulator
-│   └── Settings.tsx          # AI provider settings
-├── android/                  # Capacitor Android project (arm64)
-└── .github/workflows/android-arm64.yml
+android/
+  app/src/main/java/com/habeascopilot/app/
+    MainActivity.kt
+    data/           # models, built-in providers, local storage, app state
+    network/        # OkHttp client, auth headers, model fetch, chat adapters, endpoint tests
+    ai/             # legal prompts and task functions
+    ui/             # theme, shared components, dialogs, screens
+    util/           # file picking, PDF text extraction, sharing, PDF export
+  app/src/main/res/
+.github/workflows/android-arm64.yml
 ```
 
-## Run Locally
-
-```bash
-npm ci
-npm run dev        # http://localhost:3000
-npm run lint       # tsc --noEmit
-npm run build
-```
-
-## Build the arm64 APK
-
-The workflow `.github/workflows/android-arm64.yml` builds a debug APK for `arm64-v8a` on every push to `main`, on pull requests, and on manual dispatch. Download it from the run's Artifacts as `habeas-copilot-arm64-apk`.
-
-Local build needs JDK 21 and the Android SDK:
-
-```bash
-npm run android:apk
-```
-
-See [BUILD.md](BUILD.md) for details and the output path.
-
-## Legal Disclaimer
+## Legal disclaimer
 
 Habeas Copilot gives legal information, not legal advice. It is not a lawyer. Deadlines under 28 U.S.C. § 2244(d) are strict and can end a case. A licensed attorney must review every document before you file it.
