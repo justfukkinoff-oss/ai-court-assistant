@@ -17,8 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -122,9 +120,6 @@ fun SettingsScreen(state: AppState, onBack: () -> Unit) {
                         modifier = Modifier
                             .border(1.dp, if (isSelected) AppBlue else AppBorder, RoundedCornerShape(20.dp))
                             .clickable {
-                                if (draft.id == selectedId) {
-                                    state.saveProvider(draft)
-                                }
                                 selectedId = provider.id
                             }
                     ) {
@@ -141,7 +136,6 @@ fun SettingsScreen(state: AppState, onBack: () -> Unit) {
             }
             TextButton(
                 onClick = {
-                    if (draft.id == selectedId) state.saveProvider(draft)
                     val created = state.addCustomProvider()
                     selectedId = created.id
                 }
@@ -292,7 +286,14 @@ private fun ProviderEditor(
             try {
                 val list = AiClient.fetchAllModels(before)
                 val validSelected = before.selectedModels.filter { list.contains(it) }
-                val finalSelected = if (validSelected.isNotEmpty()) validSelected else list.take(1)
+                val autoModel = defaultChatModel(list)
+                val finalSelected = if (validSelected.isNotEmpty()) {
+                    validSelected
+                } else if (autoModel.isNotBlank()) {
+                    listOf(autoModel)
+                } else {
+                    emptyList()
+                }
                 val primary = if (finalSelected.contains(before.primaryModel)) {
                     before.primaryModel
                 } else {
@@ -323,12 +324,6 @@ private fun ProviderEditor(
                 fetching = false
             }
         }
-    }
-
-    fun saveOnly() {
-        state.saveProvider(draft)
-        statusKind = 1
-        status = "Saved to this device."
     }
 
     fun testChat() {
@@ -396,10 +391,8 @@ private fun ProviderEditor(
                     }
                 } else {
                     TextButton(onClick = {
-                        state.saveProvider(draft)
                         state.setActiveProvider(draft.id)
-                        statusKind = 1
-                        status = "Saved. ${draft.name} is now the active provider."
+                        saveAndFetch()
                     }) {
                         Text("Use this provider", color = AppBlue)
                     }
@@ -426,12 +419,8 @@ private fun ProviderEditor(
                 placeholder = "Paste your provider key",
                 visualTransformation = if (showKey) VisualTransformation.None else PasswordVisualTransformation(),
                 trailingIcon = {
-                    IconButton(onClick = { showKey = !showKey }) {
-                        Icon(
-                            imageVector = if (showKey) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
-                            contentDescription = if (showKey) "Hide key" else "Show key",
-                            tint = AppMuted
-                        )
+                    TextButton(onClick = { showKey = !showKey }) {
+                        Text(if (showKey) "Hide" else "Show", color = AppBlue)
                     }
                 }
             )
@@ -489,19 +478,11 @@ private fun ProviderEditor(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                AppSecondaryButton(
-                    text = if (chatBusy) "Testing..." else "Test chat",
-                    onClick = { testChat() },
-                    loading = chatBusy,
-                    modifier = Modifier.weight(1f)
-                )
-                AppSecondaryButton(
-                    text = "Save settings",
-                    onClick = { saveOnly() },
-                    modifier = Modifier.weight(1f)
-                )
-            }
+            AppSecondaryButton(
+                text = if (chatBusy) "Testing chat..." else "Test chat with the saved key and model",
+                onClick = { testChat() },
+                loading = chatBusy
+            )
             if (chatResult.isNotBlank()) {
                 if (chatResult.startsWith("OK")) SuccessBanner(chatResult) else ErrorBanner(chatResult)
             }
@@ -632,9 +613,17 @@ private fun ProviderEditor(
                     }
                 )
                 AppButton(
-                    text = "Save settings to this device",
-                    onClick = { saveOnly() }
+                    text = if (fetching) "Saving and testing key..." else "Save endpoints, key & test key (fetch all models)",
+                    onClick = { saveAndFetch() },
+                    loading = fetching
                 )
+                if (status.isNotBlank()) {
+                    when (statusKind) {
+                        1 -> SuccessBanner(status)
+                        0 -> ErrorBanner(status)
+                        else -> InfoBanner(status)
+                    }
+                }
             }
 
             if (draft.isCustom) {
@@ -857,6 +846,14 @@ private fun adapterLabel(adapter: String): String = when (adapter) {
 
 private fun formatLabel(format: String): String =
     FORMAT_OPTIONS.firstOrNull { it.first == format }?.second ?: "OpenAI JSON"
+
+private val NON_CHAT_MODEL = Regex(
+    "embed|image|imagen|audio|tts|whisper|transcrib|speech|rerank|moderation|safety|guard|video|veo|realtime|live|robotics|computer-use|clip|aqa",
+    RegexOption.IGNORE_CASE
+)
+
+private fun defaultChatModel(models: List<String>): String =
+    models.firstOrNull { !NON_CHAT_MODEL.containsMatchIn(it) } ?: models.firstOrNull().orEmpty()
 
 private fun authPreview(config: ProviderConfig): String {
     val rawPrefix = config.authPrefix

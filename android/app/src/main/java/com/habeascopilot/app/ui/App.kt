@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -129,7 +129,7 @@ private fun AppBottomBar(current: AppScreen, onSelect: (AppScreen) -> Unit) {
         NavigationBarItem(
             selected = current == AppScreen.CHAT,
             onClick = { onSelect(AppScreen.CHAT) },
-            icon = { Icon(Icons.Filled.Chat, contentDescription = "Chat") },
+            icon = { Icon(Icons.Filled.Send, contentDescription = "Chat") },
             label = { Text("Chat") },
             colors = colors
         )

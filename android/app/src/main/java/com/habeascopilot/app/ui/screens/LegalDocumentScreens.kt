@@ -38,6 +38,7 @@ import com.habeascopilot.app.ui.AppButton
 import com.habeascopilot.app.ui.AppCard
 import com.habeascopilot.app.ui.AppMuted
 import com.habeascopilot.app.ui.AppSecondaryButton
+import com.habeascopilot.app.ui.AppText
 import com.habeascopilot.app.ui.AppTextField
 import com.habeascopilot.app.ui.ErrorBanner
 import com.habeascopilot.app.ui.InfoBanner

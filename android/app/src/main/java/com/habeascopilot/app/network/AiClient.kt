@@ -198,21 +198,36 @@ object AiClient {
         if (json) payload.put("response_format", JSONObject().put("type", "json_object"))
 
         val method = config.chatMethod.uppercase().ifBlank { "POST" }
-        var request = Request.Builder()
-            .url(url)
-            .applyAuth(config)
-            .sendWith(method, payload.toString().toRequestBody(JSON_MEDIA))
-        var (code, responseBody) = execute(request)
-        if (json && code == 400) {
-            // Some OpenAI-style servers reject response_format. Retry once without it.
-            payload.remove("response_format")
-            request = Request.Builder()
+        fun sendOnce(body: JSONObject): Pair<Int, String> {
+            val request = Request.Builder()
                 .url(url)
                 .applyAuth(config)
-                .sendWith(method, payload.toString().toRequestBody(JSON_MEDIA))
-            val retry = execute(request)
+                .sendWith(method, body.toString().toRequestBody(JSON_MEDIA))
+            return execute(request)
+        }
+        var (code, responseBody) = sendOnce(payload)
+        // Some OpenAI-style servers reject response_format, max_tokens or temperature.
+        // Adjust the payload on HTTP 400 and retry a few times.
+        var attempts = 0
+        while (code == 400 && attempts < 4) {
+            val lower = responseBody.lowercase()
+            var changed = false
+            if (json && payload.has("response_format") && (lower.contains("response_format") || lower.contains("json_object"))) {
+                payload.remove("response_format")
+                changed = true
+            } else if (payload.has("max_tokens") && (lower.contains("max_tokens") || lower.contains("max_completion_tokens"))) {
+                payload.remove("max_tokens")
+                payload.put("max_completion_tokens", maxTokens)
+                changed = true
+            } else if (payload.has("temperature") && lower.contains("temperature")) {
+                payload.remove("temperature")
+                changed = true
+            }
+            if (!changed) break
+            val retry = sendOnce(payload)
             code = retry.first
             responseBody = retry.second
+            attempts += 1
         }
         if (code !in 200..299) throw AiException(httpError(config.name, code, responseBody, model))
 
@@ -421,7 +436,7 @@ object AiClient {
         if (!alreadySet) builder.header("anthropic-version", "2023-06-01")
     }
 
-    private fun sendWith(method: String, body: RequestBody?): Request {
+    private fun Request.Builder.sendWith(method: String, body: RequestBody?): Request {
         return when (method.uppercase()) {
             "GET" -> get()
             "DELETE" -> delete()

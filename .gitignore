@@ -14,3 +14,6 @@ android/local.properties
 !.vscode/extensions.json
 *.iml
 .DS_Store
+
+# Kotlin
+android/.kotlin

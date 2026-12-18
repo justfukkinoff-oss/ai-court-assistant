@@ -11,7 +11,7 @@ It runs on every push to `main`, on pull requests, and on manual dispatch from t
 Steps:
 
 1. Install JDK 21 and the Android SDK.
-2. Install Android platform 37.
+2. Install Android platform 37.1.
 3. Run `./gradlew assembleDebug --no-daemon` in `android/`.
 4. Show the APK and check for native libraries.
 5. Upload the APK as the artifact `habeas-copilot-arm64-apk`.
@@ -24,7 +24,7 @@ The APK is a **debug build and is not signed with a release key**. Android accep
 
 ## Local build
 
-You need JDK 21 and the Android SDK with platform 37.
+You need JDK 21 and the Android SDK with platform 37.1 (`platforms;android-37.1`).
 
 ```bash
 cd android

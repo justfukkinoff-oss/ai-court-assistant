@@ -160,6 +160,7 @@ Rules:
         val turns = messages
             .filter { it.text.isNotBlank() }
             .map { ChatTurn(role = if (it.role == "model") "assistant" else "user", text = it.text) }
+            .dropWhile { it.role == "assistant" }
         val text = completeDefault(
             state = state,
             system = fullSystem(state, AGENT_SYSTEM_INSTRUCTION, language),
@@ -323,7 +324,7 @@ HISTORY: $historyJson${langInstruction(language)}"""
         val parsed = parseJsonObject(text) ?: throw AiException("The model did not return a valid scenario.")
         val choices = mutableListOf<String>()
         parsed.optJSONArray("choices")?.let { arr ->
-            for (i in 0 until arr.length() && i < 3; i++) {
+            for (i in 0 until minOf(arr.length(), 3)) {
                 val choice = arr.optString(i)
                 if (choice.isNotBlank()) choices.add(choice)
             }

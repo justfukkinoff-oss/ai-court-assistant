@@ -30,7 +30,7 @@ jobs:
       - name: Install the Android platform
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37" || echo "android-37 install failed; Gradle will fetch it"
+          sdkmanager --install "platforms;android-37.1" || sdkmanager --install "platforms;android-37.0" || echo "platform install failed; Gradle will fetch it"
 
       - name: Build the native debug APK
         working-directory: android

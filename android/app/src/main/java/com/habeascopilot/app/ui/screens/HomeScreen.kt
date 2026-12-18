@@ -18,15 +18,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.Gavel
-import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -68,14 +69,14 @@ fun HomeScreen(state: AppState, onNavigate: (AppScreen) -> Unit) {
     val language = state.prefs.language
 
     val tools = listOf(
-        ToolItem("§ 2254 Petition", AppScreen.PETITION, Icons.Filled.Gavel, Color(0xFFF87171)),
-        ToolItem("Demand Letter", AppScreen.DEMAND_LETTER, Icons.Filled.Description, Color(0xFFFB923C)),
-        ToolItem("Case Summary", AppScreen.CASE_SUMMARY, Icons.Filled.Folder, Color(0xFFC084FC)),
+        ToolItem("§ 2254 Petition", AppScreen.PETITION, Icons.Filled.Edit, Color(0xFFF87171)),
+        ToolItem("Demand Letter", AppScreen.DEMAND_LETTER, Icons.Filled.Email, Color(0xFFFB923C)),
+        ToolItem("Case Summary", AppScreen.CASE_SUMMARY, Icons.Filled.Menu, Color(0xFFC084FC)),
         ToolItem("Charge Finder", AppScreen.LAW_FINDER, Icons.Filled.Search, Color(0xFFF472B6)),
-        ToolItem("Document Analyzer", AppScreen.DOCUMENT_ANALYZER, Icons.Filled.Description, Color(0xFF60A5FA)),
-        ToolItem("Federal Timeline", AppScreen.TIMELINE, Icons.Filled.AccessTime, Color(0xFF22D3EE)),
-        ToolItem("Know Your Rights", AppScreen.RIGHTS, Icons.Filled.Shield, Color(0xFF4ADE80)),
-        ToolItem("Legal Dictionary", AppScreen.DICTIONARY, Icons.Filled.MenuBook, Color(0xFF2DD4BF)),
+        ToolItem("Document Analyzer", AppScreen.DOCUMENT_ANALYZER, Icons.Filled.Build, Color(0xFF60A5FA)),
+        ToolItem("Federal Timeline", AppScreen.TIMELINE, Icons.Filled.DateRange, Color(0xFF22D3EE)),
+        ToolItem("Know Your Rights", AppScreen.RIGHTS, Icons.Filled.Lock, Color(0xFF4ADE80)),
+        ToolItem("Legal Dictionary", AppScreen.DICTIONARY, Icons.Filled.Info, Color(0xFF2DD4BF)),
         ToolItem("Due Process Sim", AppScreen.CASE_SIM, Icons.Filled.PlayArrow, Color(0xFF818CF8)),
         ToolItem("AI Providers", AppScreen.SETTINGS, Icons.Filled.Settings, AppMuted)
     )

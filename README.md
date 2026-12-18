@@ -47,7 +47,7 @@ Each provider supports:
 
 The APK is built by GitHub Actions on every push to `main` (`.github/workflows/android-arm64.yml`). Download it from the run's Artifacts as `habeas-copilot-arm64-apk`.
 
-Local build needs JDK 21 and the Android SDK with platform 37:
+Local build needs JDK 21 and the Android SDK with platform 37.1:
 
 ```bash
 cd android
