@@ -1,3 +1,10 @@
-include ':app'
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
 
-apply from: 'capacitor.settings.gradle'
+rootProject.name = "HabeasCopilot"
+include ':app'

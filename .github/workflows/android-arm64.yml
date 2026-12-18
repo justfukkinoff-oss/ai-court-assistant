@@ -11,17 +11,11 @@ permissions:
 
 jobs:
   arm64-apk:
-    name: Build arm64 debug APK
+    name: Build native arm64-compatible APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
 
       - name: Set up JDK 21
         uses: actions/setup-java@v6
@@ -33,34 +27,25 @@ jobs:
       - name: Set up the Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Install the Android platform used by Capacitor
+      - name: Install the Android platform
         run: |
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager --install "platforms;android-37" || echo "android-37 is not in sdkmanager yet; Gradle will fetch it"
+          sdkmanager --install "platforms;android-37"
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build the web app
-        run: npm run build
-
-      - name: Copy the web build into the Android project
-        run: npx cap sync android
-
-      - name: Build the arm64 debug APK
+      - name: Build the native debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a --no-daemon
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Show the APK and its native libraries
+      - name: Show the APK
         run: |
           APK=$(find android/app/build/outputs/apk/debug -name "*.apk" | head -n 1)
           echo "APK: $APK"
           ls -lh "$APK"
-          unzip -l "$APK" | grep -E "lib/" || echo "No native libraries in this APK (WebView app, arm64 filter applied)"
+          unzip -l "$APK" | grep -E "lib/.*\.so" || echo "Pure Kotlin/Java app: no native .so libraries. APK runs on arm64-v8a devices."
 
-      - name: Upload the arm64 APK
+      - name: Upload the APK
         uses: actions/upload-artifact@v7
         with:
           name: habeas-copilot-arm64-apk

@@ -1,8 +1,0 @@
-{
-  "name": "Habeas Copilot - U.S. Criminal & Habeas Assistant",
-  "description": "AI assistant for U.S. criminal law and 28 U.S.C. § 2254 habeas corpus work. Charge finder, § 2254 petition drafting, document analysis, federal timelines and a due process simulator. Bring your own key from Google Gemini, OpenRouter or NVIDIA NIM.",
-  "requestFramePermissions": [
-    "camera",
-    "microphone"
-  ]
-}
